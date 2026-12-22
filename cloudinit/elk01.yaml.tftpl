@@ -1,0 +1,19 @@
+#cloud-config
+package_update: true
+packages:
+  - tmux
+  - jq
+  - curl
+  - gnupg
+write_files:
+  - path: /home/ubuntu/elk-setup.sh
+    owner: ubuntu:ubuntu
+    permissions: '0755'
+    defer: true
+    content: |
+      ${indent(6, elk_script)}
+runcmd:
+  # OCI Ubuntu images ship iptables rules that reject everything but SSH; open the VCN
+  - iptables -I INPUT 1 -s 10.10.0.0/16 -j ACCEPT
+  - netfilter-persistent save
+  - echo "elk01 ready $(date). Run: tmux new -s elk, then sudo ./elk-setup.sh" > /var/log/lab-ready

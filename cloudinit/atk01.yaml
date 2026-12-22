@@ -1,0 +1,18 @@
+#cloud-config
+package_update: true
+packages:
+  - nmap
+  - hydra
+  - pipx
+  - git
+  - tmux
+  - jq
+  - build-essential   # NetExec builds C extensions
+  - python3-dev
+runcmd:
+  - sudo -u ubuntu -H pipx install impacket
+  - sudo -u ubuntu -H pipx install git+https://github.com/Pennyw0rth/NetExec
+  - sudo -u ubuntu -H pipx ensurepath
+  - curl -fsSL -o /usr/local/bin/kerbrute https://github.com/ropnop/kerbrute/releases/download/v1.0.3/kerbrute_linux_amd64
+  - chmod +x /usr/local/bin/kerbrute
+  - echo "atk01 ready $(date)" > /var/log/lab-ready

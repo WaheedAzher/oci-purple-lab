@@ -1,0 +1,27 @@
+#cloud-config
+package_update: true
+packages:
+  - nginx
+users:
+  - default
+  - name: deploy
+    shell: /bin/bash
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - name: deploy
+      password: deploy123
+      type: text
+ssh_pwauth: true
+write_files:
+  # Loaded before Ubuntu's 60-cloudimg-settings.conf, so password logins really are on
+  - path: /etc/ssh/sshd_config.d/01-lab.conf
+    content: |
+      PasswordAuthentication yes
+runcmd:
+  # OCI Ubuntu images ship iptables rules that reject everything but SSH; open the VCN
+  - iptables -I INPUT 1 -s 10.10.0.0/16 -j ACCEPT
+  - netfilter-persistent save
+  - systemctl restart ssh
+  - echo "lnx01 ready $(date)" > /var/log/lab-ready
